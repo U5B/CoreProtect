@@ -118,7 +118,7 @@ public class ItemMetaHandler {
         // ItemMeta is going to shatter into pieces in 1.20.5 but this will work for now
         if (itemMeta instanceof org.bukkit.inventory.meta.Damageable) {
             org.bukkit.inventory.meta.Damageable damageable = (org.bukkit.inventory.meta.Damageable) itemMeta;
-            int maxDurability = damageable.hasMaxDamage() ? damageable.getMaxDamage() : item.getType().getMaxDurability();
+            int maxDurability = item.getType().getMaxDurability();
             if (maxDurability > 0) {
                 String durabilityColor = damageable.hasDamage() ? Color.RED : Color.GREEN;
                 int currentDurability = maxDurability - damageable.getDamage();
