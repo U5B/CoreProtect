@@ -967,7 +967,7 @@ final class LookupFilterEditors {
             Collection<? extends Player> online = Bukkit.getOnlinePlayers();
             if (online != null) {
                 for (Player onlinePlayer : online) {
-                    if (onlinePlayer != null && onlinePlayer.getName() != null && !onlinePlayer.getName().isEmpty()) {
+                    if (onlinePlayer != null && onlinePlayer.getName() != null && !onlinePlayer.getName().isEmpty() && player.canSee(onlinePlayer)) {
                         names.add(onlinePlayer.getName());
                     }
                 }
