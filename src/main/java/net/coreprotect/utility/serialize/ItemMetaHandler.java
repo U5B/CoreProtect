@@ -87,7 +87,16 @@ public class ItemMetaHandler {
         }
     }
 
-    public static List<String> getEnchantments(ItemMeta itemMeta) {
+    /* Remove bad looking color codes since Color.RESET seems to not work*/
+    private static String removeBadColorCodes(String string) {
+        string = string.replaceAll(Color.STRIKETHROUGH, "");
+        string = string.replaceAll(Color.UNDERLINE, "");
+        string = string.replaceAll(Color.ITALIC, "");
+        string = string.replaceAll(Color.BOLD, "");
+        return string;
+    }
+
+    public static List<String> getEnchantments(ItemStack item, ItemMeta itemMeta) {
         if (itemMeta == null) {
             return Collections.emptyList();
         }
@@ -104,8 +113,39 @@ public class ItemMetaHandler {
         }
 
         if (itemMeta.hasLore()) {
-            for (String lore : itemMeta.getLore()) {
-                result.add(Color.DARK_PURPLE + Color.ITALIC + lore);
+            itemMeta.lore().stream().forEach(lore -> result.add(removeBadColorCodes(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(lore))));
+        }
+        // ItemMeta is going to shatter into pieces in 1.20.5 but this will work for now
+        if (itemMeta instanceof org.bukkit.inventory.meta.Damageable) {
+            org.bukkit.inventory.meta.Damageable damageable = (org.bukkit.inventory.meta.Damageable) itemMeta;
+            int maxDurability = damageable.hasMaxDamage() ? damageable.getMaxDamage() : item.getType().getMaxDurability();
+            if (maxDurability > 0) {
+                String durabilityColor = damageable.hasDamage() ? Color.RED : Color.GREEN;
+                int currentDurability = maxDurability - damageable.getDamage();
+                result.add(durabilityColor + "Durability: " + currentDurability + "/" + maxDurability);
+            }
+        }
+
+        // very cursed container support
+        if (itemMeta instanceof org.bukkit.inventory.meta.BlockStateMeta) {
+            org.bukkit.inventory.meta.BlockStateMeta blockMeta = (org.bukkit.inventory.meta.BlockStateMeta)itemMeta;
+            if (blockMeta.getBlockState() instanceof org.bukkit.block.Container) {
+                org.bukkit.block.Container container = (org.bukkit.block.Container) blockMeta.getBlockState();
+                org.bukkit.inventory.Inventory inv = container.getInventory();
+                List<String> containerItemList = new ArrayList<>();
+                int count = 0;
+                for (ItemStack invItem : inv.getContents()) {
+                    if (invItem == null) {
+                        continue;
+                    }
+                    ItemMeta invItemMeta = invItem.getItemMeta();
+                    count++;
+                    containerItemList.add(Color.GREY + invItem.getAmount() + "x " + Color.RESET + (invItemMeta.hasDisplayName() ? removeBadColorCodes(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(invItemMeta.displayName())) : invItem.getType().getKey().asString()));
+                }
+                result.add(Color.DARK_GREY + "Slots: " + count + "/" + inv.getSize());
+                for (String containerItemString : containerItemList) {
+                    result.add(containerItemString);
+                }
             }
         }
 
