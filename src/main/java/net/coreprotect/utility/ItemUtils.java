@@ -436,7 +436,7 @@ public class ItemUtils {
     public static void updateInventory(org.bukkit.entity.Player player) {
         player.updateInventory();
     }
-    
+
     public static byte[] convertByteData(Object data) {
         if (data == null) {
             return null;
@@ -758,7 +758,7 @@ public class ItemUtils {
 
         boolean customName = itemMeta.hasDisplayName();
         String displayName = customName ? itemMeta.getDisplayName() : BukkitAdapter.ADAPTER.getItemName(itemMeta);
-        List<String> enchantments = ItemMetaHandler.getEnchantments(itemMeta);
+        List<String> enchantments = ItemMetaHandler.getEnchantments(item, itemMeta);
         if (displayName.isEmpty() && enchantments.isEmpty()) {
             return "";
         }
