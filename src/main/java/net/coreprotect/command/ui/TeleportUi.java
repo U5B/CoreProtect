@@ -484,6 +484,9 @@ public final class TeleportUi {
             if (selfUuid == null && selfName != null && selfName.equalsIgnoreCase(candidate.getName())) {
                 continue;
             }
+            if (self != null && !self.canSee(self)) {
+                continue;
+            }
             others.add(candidate);
         }
         others.sort(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));

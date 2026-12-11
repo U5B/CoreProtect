@@ -90,7 +90,7 @@ public class TabHandler implements TabCompleter {
             return handleActionParamCompletions(currentArg, lastArg, argument0);
         }
         else if (isUserParam(lastArg, currentArg) && hasLookupPermission(argument0, sender)) {
-            return handleUserParamCompletions(currentArg);
+            return handleUserParamCompletions(currentArg, sender);
         }
         else if (isTimeParam(lastArg, currentArg) && hasTimePermission(argument0, sender)) {
             return handleTimeParamCompletions(currentArg, lastArg);
@@ -388,9 +388,10 @@ public class TabHandler implements TabCompleter {
         return StringUtil.copyPartialMatches(filter + arg, completions, new ArrayList<>(completions.size()));
     }
 
-    private List<String> handleUserParamCompletions(String currentArg) {
+    private List<String> handleUserParamCompletions(String currentArg, CommandSender sender) {
+        final var source = sender instanceof Player ? (Player) sender : null;
         String prefix = currentArg.substring(0, currentArg.indexOf(':') + 1);
-        List<String> completions = Bukkit.getOnlinePlayers().stream().map(player -> prefix + player.getName()).collect(Collectors.toList());
+        List<String> completions = Bukkit.getOnlinePlayers().stream().filter(p -> source == null || source.canSee(p)).map(player -> prefix + player.getName()).collect(Collectors.toList());
         return StringUtil.copyPartialMatches(currentArg, completions, new ArrayList<>(completions.size()));
     }
 
@@ -541,8 +542,9 @@ public class TabHandler implements TabCompleter {
             return StringUtil.copyPartialMatches(argument1, completions, new ArrayList<>(completions.size()));
         }
         else if (hasLookupCommand(argument0, sender)) {
+            final var source = sender instanceof Player ? (Player) sender : null;
             List<String> completions = new ArrayList<>(filterParams(true, argument0, argument1, paramState));
-            completions.addAll(Bukkit.getOnlinePlayers().stream().filter(player -> player.getName().toLowerCase(Locale.ROOT).startsWith(argument1)).map(Player::getName).collect(Collectors.toList()));
+            completions.addAll(Bukkit.getOnlinePlayers().stream().filter(p -> source == null || source.canSee(p)).filter(player -> player.getName().toLowerCase(Locale.ROOT).startsWith(argument1)).map(Player::getName).collect(Collectors.toList()));
             return StringUtil.copyPartialMatches(argument1, completions, new ArrayList<>(completions.size()));
         }
 
